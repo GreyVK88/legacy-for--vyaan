@@ -41,3 +41,9 @@ erases them. Use the in-app Export regularly as a backup.
 The page contains personal names and financial plan details, and has no
 login. It is published publicly at the owner's request; anyone can view
 the plan details, but logged data stays in each visitor's own browser.
+
+## Brand
+
+![Atelier Vylya brand sheet](brand-sheet.png)
+
+Atelier Vylya — Vy from Vyaan, lya from Lyaa. House colours: Vyaan navy `#0F2A44`, Lyaa forest `#0B2E1F`, Legacy gold `#C9A227`. Founded 20 December 2026; first SIP January 2027.
