@@ -1,4 +1,6 @@
-# Legacy — For Vyaan & Lyaa
+# Atelier Vylya
+
+Vyaan · Lyaa — Legacy · Est. 2027
 
 A personal 25-year wealth-building tracker for two children, with a landing
 page to choose whose plan to open:
