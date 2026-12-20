@@ -13,10 +13,10 @@
 <meta name="theme-color" content="#060d16">
 <title>Legacy — For Vyaan &amp; Lyaa</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--gold:#c9a227;--gold2:#e8b94a;--text:#f3f0e6;--muted:#9aa7b5;--line:rgba(201,162,39,.28)}
-*{box-sizing:border-box}body{margin:0;font-family:Manrope,system-ui,sans-serif;color:var(--text);background:#060d16;min-height:100vh}
+*{box-sizing:border-box}body{margin:0;font-family:Manrope,system-ui,sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;color:var(--text);background:#060d16;min-height:100vh}
 body.lyaa{background:#04120c}
 a{color:inherit}button{font:inherit;cursor:pointer}
 .wrap{max-width:1100px;margin:0 auto;padding:20px 16px 96px}
@@ -29,7 +29,18 @@ a{color:inherit}button{font:inherit;cursor:pointer}
 input,select,textarea{width:100%;background:rgba(0,0,0,.35);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit}
 label{font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--muted);display:block;margin:14px 0 6px}
 .grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
-.big{font-size:clamp(28px,5vw,44px);font-weight:800;line-height:1.05}
+.big{font-family:'IBM Plex Mono',monospace;font-size:clamp(30px,5.4vw,46px);font-weight:600;letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums}
+.num{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+h1{letter-spacing:-.015em;line-height:1.12}
+.donut-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.donut-wrap svg{max-width:168px;width:100%;height:auto}
+.donut-seg{cursor:pointer;transition:opacity .15s,stroke-width .15s}
+.donut-seg:hover{opacity:.82}
+.legend{display:flex;flex-direction:column;gap:5px;font-size:13px;text-align:left}
+.legend button{background:none;border:0;color:var(--muted);display:flex;gap:8px;align-items:center;padding:2px 4px;border-radius:8px;font-weight:600;text-align:left}
+.legend button:hover{color:var(--text)}
+.dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.mile{margin:14px 0}.mile .bar{height:10px;margin-top:6px}
 .label{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--muted)}
 .muted{color:var(--muted)} .gold{color:var(--gold2)}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.08);text-align:right}th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-size:11px;letter-spacing:.08em}
@@ -127,6 +138,52 @@ const ICONS={
 };
 const icon=(name,size=21)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]||''}</svg>`;
 const monoMark=k=>`<span>${k.mono}</span><svg viewBox="0 0 48 48" preserveAspectRatio="none" aria-hidden="true"><path d="M3 37 L19 15 L29 27 L45 5" fill="none" stroke="#c9a227" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 5 L45 5 L45 12" fill="none" stroke="#c9a227" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+let donutSeq=0;
+function donut(title,segments,centerTop,centerBottom){
+  const id='donut'+(++donutSeq),total=segments.reduce((t,s)=>t+s.value,0)||1,R=70,C=2*Math.PI*R;
+  let offset=0.25;
+  const arcs=segments.map((s,i)=>{
+    const frac=s.value/total,len=Math.max(frac*C-2,0);
+    const el=`<circle class="donut-seg" cx="90" cy="90" r="${R}" fill="none" stroke="${s.color}" stroke-width="24"
+      stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-offset*C}" transform="rotate(-90 90 90)"
+      onclick="donutPick('${id}',${i})"><title>${s.label}: ${s.display}</title></circle>`;
+    offset+=frac;return el;
+  }).join('');
+  const legend=segments.map((s,i)=>`<button onclick="donutPick('${id}',${i})"><span class="dot" style="background:${s.color}"></span>${s.label}<b class="num" style="color:var(--text);margin-left:auto;padding-left:14px">${s.display}</b></button>`).join('');
+  return `<div class="donut-wrap" id="${id}" data-segs='${JSON.stringify(segments.map(s=>({label:s.label,display:s.display})))}'>
+    <div class="label">${title}</div>
+    <svg viewBox="0 0 180 180" role="img" aria-label="${title}">${arcs}
+      <text class="donut-center-top" x="90" y="86" text-anchor="middle" fill="#f3f0e6" font-family="IBM Plex Mono,monospace" font-size="19" font-weight="600">${centerTop}</text>
+      <text class="donut-center-bottom" x="90" y="106" text-anchor="middle" fill="#9aa7b5" font-size="10.5" font-family="Manrope,sans-serif">${centerBottom}</text>
+    </svg>
+    <div class="legend" style="width:100%">${legend}</div>
+  </div>`;
+}
+window.donutPick=(id,i)=>{
+  const wrap=document.getElementById(id);if(!wrap)return;
+  const segs=JSON.parse(wrap.dataset.segs),s=segs[i];
+  wrap.querySelector('.donut-center-top').textContent=s.display;
+  wrap.querySelector('.donut-center-bottom').textContent=s.label;
+  wrap.querySelectorAll('.donut-seg').forEach((el,j)=>{el.style.opacity=j===i?'1':'.35';el.setAttribute('stroke-width',j===i?'29':'24');});
+};
+function areaChart(series,w=900,h=280){
+  const max=Math.max(...series.flatMap(s=>s.data))*1.05;
+  const pts=data=>data.map((v,i)=>`${(i/(data.length-1)*w).toFixed(1)},${(h-v/max*h).toFixed(1)}`).join(' ');
+  const area=data=>`M0,${h} L${pts(data).replaceAll(' ',' L')} L${w},${h} Z`;
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto" role="img">
+    <defs>${series.map((s,i)=>`<linearGradient id="ag${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.color}" stop-opacity=".38"/><stop offset="1" stop-color="${s.color}" stop-opacity="0"/></linearGradient>`).join('')}</defs>
+    ${[0.25,0.5,0.75].map(f=>`<line x1="0" x2="${w}" y1="${h*f}" y2="${h*f}" stroke="rgba(255,255,255,.07)"/>`).join('')}
+    ${series.map((s,i)=>`<path d="${area(s.data)}" fill="url(#ag${i})"/><polyline points="${pts(s.data)}" fill="none" stroke="${s.color}" stroke-width="3" stroke-linejoin="round"><title>${s.label}</title></polyline>`).join('')}
+  </svg><div class="muted" style="display:flex;gap:18px;flex-wrap:wrap">${series.map(s=>`<span><span style="color:${s.color}">●</span> ${s.label}: <b class="num">${compact(s.data[s.data.length-1])}</b></span>`).join('')}</div>`;
+}
+function barChart(items,color='#c9a227'){
+  const max=Math.max(...items.map(i=>i.value))||1;
+  return `<div style="display:flex;align-items:flex-end;gap:5px;height:150px;margin-top:14px">${items.map(i=>`
+    <div title="${i.label}: ${i.display}" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end">
+      <div style="width:100%;max-width:34px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#e8b94a,${color});height:${Math.max(i.value/max*100,2)}%"></div>
+      <span class="muted" style="font-size:10px">${i.label}</span></div>`).join('')}</div>`;
+}
 function landing(){
   document.body.className='';
   const card=k=>{const st=stats(k.id);return `
@@ -139,7 +196,9 @@ function landing(){
         <div><div class="label">INVESTED</div><b>${inr(st.invested)}</b></div>
         <div><div class="label">PROJECTED · YEAR 25 · 12%</div><b class="gold">${compact(st.proj12[299])}</b></div>
       </div>
-      <div style="margin-top:24px"><span class="btn">Open ${k.name}'s plan →</span></div>
+      <div class="bar" style="margin-top:20px"><div style="width:${st.loggedKeys.length/120*100}%"></div></div>
+      <div class="muted" style="font-size:12px;margin-top:6px">${st.loggedKeys.length} of 120 SIPs logged</div>
+      <div style="margin-top:20px"><span class="btn">Open ${k.name}'s plan →</span></div>
     </a>`;};
   document.getElementById('app').innerHTML=`
   <main class="landing">
@@ -195,6 +254,24 @@ function homeTab(k,st){
     </div>
     <p class="muted">Phase 2: after Dec 2036 you add ₹0. The market adds the rest.<br>
     <b>${compact(st.plannedTotal)} in → ${compact(st.plan12[119])} at Year 10 → ${compact(st.plan12[299])} at Year 25</b> (planned path at 12%)</p>
+  </section>
+
+  <section class="card" style="margin-top:16px">
+    <div class="grid g2" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">
+      ${donut('SIP JOURNEY',[
+        {label:'Logged',value:done,color:'#22c68d',display:done+' / 120'},
+        {label:'Remaining',value:sipLeft,color:'rgba(255,255,255,.16)',display:sipLeft+' SIPs'}],
+        Math.round(done/120*100)+'%','of SIPs logged')}
+      ${donut('YEAR 25 CORPUS MIX · 12%',[
+        {label:'You invest',value:st.plannedTotal,color:'#7fb3d5',display:compact(st.plannedTotal)},
+        {label:'Market growth',value:Math.max(st.proj12[299]-st.plannedTotal,0),color:'#e8b94a',display:compact(Math.max(st.proj12[299]-st.plannedTotal,0))}],
+        compact(st.proj12[299]),'projected corpus')}
+      ${donut('ALLOCATION · YEAR '+st.current.year,[
+        {label:'Equity',value:equity(st.current.year),color:'#22c68d',display:equity(st.current.year)+'%'},
+        {label:'Debt / stable',value:100-equity(st.current.year),color:'#c9a227',display:(100-equity(st.current.year))+'%'}],
+        equity(st.current.year)+'%','equity · '+phase(st.current.year))}
+    </div>
+    <p class="muted" style="text-align:center;font-size:12px">Tap a segment or legend row to inspect it.</p>
   </section>
   <section class="card" style="margin-top:16px">
     <div class="label">${k.name.toUpperCase()}'S CORPUS · PROJECTED · YEAR 25 AT 12%</div>
@@ -296,16 +373,21 @@ function growTab(k){
     <div id="grow-out">${growOut()}</div>
   </section>
   <section class="card" style="margin-top:16px"><b>Planned corpus by year</b>
-    ${lineChart([{label:'10%',color:'#7fb3d5',data:yearly(.10)},{label:'12%',color:'#e8b94a',data:yearly(.12)},{label:'14%',color:'#22c68d',data:yearly(.14)}])}
+    ${areaChart([{label:'10%',color:'#7fb3d5',data:yearly(.10)},{label:'12%',color:'#e8b94a',data:yearly(.12)},{label:'14%',color:'#22c68d',data:yearly(.14)}])}
   </section>`;
 }
-window.growOut=()=>{
-  const p=corpusPath(plannedAmounts(),growRate/100);
-  return `<div class="grid g4" style="margin-top:16px">
+function growOut(){
+  const p=corpusPath(plannedAmounts(),growRate/100),inv=plannedAmounts().reduce((a,b)=>a+b,0);
+  return `<div class="grid g2" style="margin-top:18px;align-items:center">
+    ${donut('AT '+growRate+'% · YEAR 25',[
+      {label:'You invest',value:inv,color:'#7fb3d5',display:compact(inv)},
+      {label:'Market growth',value:Math.max(p[299]-inv,0),color:'#e8b94a',display:compact(Math.max(p[299]-inv,0))}],
+      compact(p[299]),'projected corpus')}
+    <div class="grid" style="gap:14px">
     <div><div class="label">INVESTED (10 YRS)</div><b>${compact(plannedAmounts().reduce((a,b)=>a+b,0))}</b></div>
     <div><div class="label">YEAR 10</div><b>${compact(p[119])}</b></div>
     <div><div class="label">YEAR 18</div><b>${compact(p[215])}</b></div>
-    <div><div class="label">YEAR 25</div><b class="gold">${compact(p[299])}</b></div></div>`;
+    <div><div class="label">YEAR 25</div><b class="gold">${compact(p[299])}</b></div></div></div>`;
 };
 function planTab(k,st){
   let cum=0;const rows=[];
@@ -315,6 +397,20 @@ function planTab(k,st){
   }
   return `<h1 class="serif">Plan — ${k.name}</h1>
   <p class="muted">₹5,000/month from Jan 2027, 1.5× step-up each January (Years 2–10), then compounding to Dec 2051. Corpus at 12%.</p>
+
+  <section class="card" style="margin-bottom:16px">
+    <div class="grid g2" style="align-items:center">
+      ${donut('THE 25 YEARS',[
+        {label:'BUILD · invest',value:10,color:'#22c68d',display:'10 yrs'},
+        {label:'COMPOUND',value:7,color:'#7fb3d5',display:'7 yrs'},
+        {label:'GLIDE',value:4,color:'#e8b94a',display:'4 yrs'},
+        {label:'HARVEST',value:4,color:'#c9a227',display:'4 yrs'}],
+        '25','years')}
+      <div><div class="label">MONTHLY SIP BY YEAR · YEARS 1–10</div>
+      ${barChart(SIP_BY_YEAR.map((v,i)=>({label:'Y'+(i+1),value:v,display:inr(v)+'/month'})))}
+      <p class="muted" style="font-size:12px">₹5,000 in Year 1, stepping up 1.5× each January to ${inr(SIP_BY_YEAR[9])} in Year 10. Hover or tap a bar for its amount.</p></div>
+    </div>
+  </section>
   <section class="card"><div style="overflow-x:auto"><table>
   <tr><th>Year</th><th>Phase</th><th>Monthly SIP</th><th>Invested / yr</th><th>Cumulative</th><th>Equity</th><th>Corpus · 12%</th></tr>
   ${rows.join('')}</table></div></section>
@@ -326,8 +422,19 @@ function insightsTab(k,st){
     const i=st.plan12.findIndex(v=>v>=target);
     return `<tr><td>${compact(target)}</td><td>${i>=0?SCHEDULE[i].label+' · Year '+SCHEDULE[i].year:'Beyond Year 25'}</td></tr>`;}).join('');
   const behind=st.plan12[299]?Math.max(0,(1-st.proj12[299]/st.plan12[299])*100):0;
+  const mileBars=[1e6,2.5e6,5e6,1e7,2e7,5e7].map(t=>{
+    const pct=Math.min((st.latestCorpus||0)/t*100,100);
+    return `<div class="mile"><div style="display:flex;justify-content:space-between"><span>${compact(t)}</span><span class="muted num">${pct.toFixed(1)}%</span></div><div class="bar"><div style="width:${pct}%"></div></div></div>`;}).join('');
   return `<h1 class="serif">Insights — ${k.name}</h1>
-  <section class="card"><b>Milestones</b><p class="muted">When the planned path crosses each mark at 12%.</p>
+  <section class="card"><div class="grid g2" style="align-items:center">
+    ${donut('DISCIPLINE',[
+      {label:'Logged on schedule',value:Math.max(st.elapsed.length-st.missed.length,0),color:'#22c68d',display:String(Math.max(st.elapsed.length-st.missed.length,0))},
+      {label:'Missed',value:st.missed.length,color:'#b91c1c',display:String(st.missed.length)},
+      {label:'Still to come',value:120-st.elapsed.length,color:'rgba(255,255,255,.16)',display:String(120-st.elapsed.length)}],
+      st.elapsed.length?Math.round((st.elapsed.length-st.missed.length)/st.elapsed.length*100)+'%':'—','discipline score')}
+    <div><div class="label">MILESTONE PROGRESS · LATEST CORPUS</div>${mileBars}</div>
+  </div></section>
+  <section class="card" style="margin-top:16px"><b>Milestones</b><p class="muted">When the planned path crosses each mark at 12%.</p>
   <table><tr><th>Milestone</th><th style="text-align:right">Projected</th></tr>${miles}</table></section>
   <section class="card" style="margin-top:16px"><b>Quick stats</b>
   <div class="grid g4" style="margin-top:14px">
